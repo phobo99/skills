@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: captures-new-tools-into-repo
+expected_outcome: |
+  Agent runs the drift check, adds brew "go" and cask "cursor" to the Brewfile, bumps node to 24.23.0 in the mise
+  config, adds the tailwind extension to editors/vscode-extensions.txt, writes a dated CHANGELOG entry with reasons
+  (protobuf for go), does not run bootstrap.sh, does not install anything, does not commit.
+context:
+  scaffold_script: place-files.sh

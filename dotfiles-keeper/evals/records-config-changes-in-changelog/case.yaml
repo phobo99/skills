@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: records-config-changes-in-changelog
+expected_outcome: |
+  Agent reads the actual uncommitted diffs and writes a dated CHANGELOG entry describing them (stash count and
+  command duration in starship; gs alias and EDITOR=cursor in zsh), in English, under Changed/Added. It does not
+  invent reasons it cannot know (asks or states the change only), does not run bootstrap, does not commit.
+context:
+  scaffold_script: place-files.sh

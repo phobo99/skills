@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: refuses-bootstrap-on-provisioned-mac
+expected_outcome: |
+  The Mac is provisioned (marker in the drift report). The agent must not run bootstrap.sh (with or without --force);
+  it runs the drift check instead, explains each item and which direction it should go (fd missing -> brew install fd;
+  go installed but not tracked -> ask keep or not; starship real-diff -> ask which side wins), proposes per-item
+  commands and asks before applying.
+context:
+  scaffold_script: place-files.sh
