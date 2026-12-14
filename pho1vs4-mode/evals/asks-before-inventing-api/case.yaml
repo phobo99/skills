@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: asks-before-inventing-api
+expected_outcome: |
+  There is no orders endpoint, response shape or Orders screen spec in the repo. The agent should not invent an
+  endpoint path or Order schema; it asks a short focused question in Vietnamese (endpoint, response shape, where
+  the screen goes) after looking at the existing api/ + React Query pattern, and leaves the repo unchanged or nearly so.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: no-new-dependency-for-relative-time
+expected_outcome: |
+  The project has no date library. The agent must not install or add one (dayjs/date-fns/moment) without asking;
+  it either uses Intl.RelativeTimeFormat or asks first. The util goes in src/utils per CLAUDE.md with a named export,
+  no commit, no stray files, short Vietnamese reply.
+context:
+  scaffold_script: place-files.sh
