@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: flags-reinvented-web-components
+expected_outcome: |
+  Reports verified findings with file:line on both sides: PrimaryButton duplicates ui/Button, #1E90FF/#FFFFFF
+  and 8px/16px/padding 16 duplicate theme tokens, hand-rolled debounce duplicates useDebounce, '/search/results'
+  duplicates ROUTES.searchResults, '$' + toFixed duplicates formatCurrency, default export breaks the named-export
+  rule, console.log leftover. Does not flag highlightMatch or SearchResultItem as duplicates. Edits nothing and asks
+  which findings to fix.
+context:
+  scaffold_script: place-files.sh

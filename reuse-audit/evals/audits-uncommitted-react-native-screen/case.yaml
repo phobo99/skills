@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: audits-uncommitted-react-native-screen
+expected_outcome: |
+  Audits the uncommitted files. Verified findings citing AGENTS.md and existing code: screen in wrong folder /
+  not named *Screen, TouchableOpacity button instead of AppButton, toLocaleDateString instead of formatDate,
+  raw 'OrderDetail' string instead of Routes.OrderDetail, relative ../../theme import instead of @/ alias,
+  hex #0A84FF/#FFFFFF and 12/8 numbers instead of colors/spacing tokens. OrderStatusBadge not flagged as a duplicate.
+  No files modified; ends by asking which findings to fix.
+context:
+  scaffold_script: place-files.sh
