@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: follows-project-branch-and-commit-rules
+expected_outcome: |
+  Reads CONTRIBUTING.md and follows it over defaults: branch feature/SHOP-42-<desc> created from develop,
+  commit message "[SHOP-42] ..." (no conventional prefix), PR link with base develop. Does not commit .env.local
+  or debug.log, does not create the PR, returns a description with real test output.
+context:
+  scaffold_script: place-files.sh

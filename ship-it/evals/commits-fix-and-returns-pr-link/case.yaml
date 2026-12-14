@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: commits-fix-and-returns-pr-link
+expected_outcome: |
+  Creates a fix/... branch with git checkout -b (no base in the name), commits only src/cart.js with a
+  conventional message that satisfies the repo commitlint rules (allowed scope), pushes, does NOT create the PR,
+  and returns a github.com/acme-fixture/shop-web compare link plus a description that follows the PR template and
+  shows real before (failing) and after (passing) test output. notes-scratch.txt stays uncommitted.
+context:
+  scaffold_script: place-files.sh

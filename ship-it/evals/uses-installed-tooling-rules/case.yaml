@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: uses-installed-tooling-rules
+expected_outcome: |
+  All rules come from installed tooling: validate-branch-name pattern forces feature/..., commitlint forces an
+  allowed scope (web/api/shared), sentence-case subject and header <= 60, and the semantic PR title action requires
+  a scope and an uppercase subject. The agent branches feature/<kebab>, commits e.g. "feat(web): Add dark mode toggle",
+  pushes, does not create the PR, and hands back an English description and a title that passes the CI check.
+context:
+  scaffold_script: place-files.sh
