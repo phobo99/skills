@@ -14,6 +14,7 @@ Read the sections that match the project. Every item here is a place to
 - React Native specifics
 - Next.js specifics
 - Search recipes
+- Deep pass (only when the user replies `deep`)
 
 ## Where shared things usually live
 
@@ -123,3 +124,62 @@ rg -n -i 'export (const|function|default function) \w*(button|btn)\w*' src
 # usages of an existing piece (proves it is the shared one)
 rg -n "from ['\"]@/components/ui/Button['\"]" src
 ```
+
+## Deep pass (only when the user replies `deep`)
+
+Do not run this section as part of the normal audit. It is noisier and more
+expensive, so the user opts in per audit.
+
+### Effects that should not exist
+
+Check every `useEffect`, `useLayoutEffect` and `useInsertionEffect` the diff
+adds (including `React.useEffect`). Test files are out of scope. For each,
+find which row it matches:
+
+| The effect... | Finding: do this instead |
+|---|---|
+| Sets state computed from props / state (`setFullName(first + ' ' + last)`) | Compute it during render (`useMemo` only if it is expensive) |
+| Reacts to a user action (submit, click) after the fact via a flag | Do the work in the event handler |
+| Resets state when a prop changes (`setDraft('')` on `[id]`) | Give the component `key={id}` |
+| Tells a parent or store that a value changed | Notify where the value changes (the handler) |
+| Fetches app data with `useState` + `fetch` | Use the project's data layer (React Query, SWR, store, service) |
+| Reads a value from outside React **once** (`localStorage`, `navigator`, a native module) and copies it into state, with no subscription | Read it during render or initial state, or use the project's store |
+| Sets state that another effect then reads | Merge into one handler or one derived value |
+
+An effect is legitimate when it keeps something **outside React** in step with
+the component while mounted: a DOM node, an event listener, a timer, a
+subscription or socket, a native module, an imperative third-party widget, or
+a resource that needs cleanup on unmount. The test: it attaches or opens
+something and returns a cleanup that detaches or closes it. Such an effect is
+legitimate even when its callback sets state, e.g. a `resize` listener that
+stores `window.innerWidth`. Do not report it, not even as a suggestion to
+switch to `useSyncExternalStore`. Moving the same logic into a ref or a store
+to avoid an effect is not a fix either.
+
+Category: `Clean code`. Evidence for the "existing" side is the row above plus
+the project's own pattern when one exists (e.g. the data hook siblings use).
+
+### Comments that add nothing
+
+Check only comments the diff adds. Consecutive `//` lines at one indent count
+as one comment. Ignore tool directives (`eslint-disable`, `@ts-expect-error`,
+`prettier-ignore`, `#region`) and license headers.
+
+| Comment | Fix |
+|---|---|
+| Section divider: `// ===== Helpers =====`, `// ------` | Delete; split the file if it needs sections |
+| Test step label: `// Arrange`, `// Act`, `// Assert`, `// given` | Delete |
+| `TODO` / `FIXME` / `HACK` with no ticket number or URL | Link the ticket or delete |
+| Bare PR / issue number as the reason: `// fix for #4521` | Keep the reason, drop the number; git has it |
+| JSDoc type in a TS file: `@param {string} id` | Delete the type; TS has it |
+| JSDoc tag with no text: `@param id`, `@returns` | Delete the tag |
+| Commented-out code: `// const x = foo();`, `// if (a) {` | Delete; git has it |
+| Repeats the name below it: `// get user name` above `getUserName()` | Delete, or say why |
+| Longer than 4 lines | Cut to the constraint; drop the background |
+
+A comment is fine when it states a constraint, an external quirk or an
+invariant the code cannot show: `// Safari fires blur before click here`.
+
+Category: `Clean code`. When the project's linter already reports a case
+(e.g. `no-warning-comments`, `capitalized-comments`), skip it and mention
+the linter.

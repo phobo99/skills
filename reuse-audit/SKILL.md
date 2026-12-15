@@ -14,7 +14,7 @@ description: >-
 license: MIT
 metadata:
   author: pho1vs4
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Reuse audit
@@ -65,7 +65,8 @@ Read before judging; your taste is not the rule.
 - Existing patterns: how two or three similar, older features are built.
 
 For React, React Native, Next.js and TypeScript specifics, read
-[references/react-ts-checks.md](references/react-ts-checks.md).
+[references/react-ts-checks.md](references/react-ts-checks.md). Skip its
+**Deep pass** section: it runs only when the user replies `deep` (see step 5).
 
 ## 3. Hunt for existing equivalents
 
@@ -140,7 +141,11 @@ Scope: `<base>..HEAD` + uncommitted, <X> files. Lint: <result>.
 
 ---
 Reply with the numbers to fix (e.g. `fix 1 3`), `fix all`, or `keep` to leave it as is.
+Deep pass (React effects, low-value comments) not run. Reply `deep` to run it.
 ~~~
+
+Add the deep-pass line only when the diff touches `.ts`, `.tsx`, `.js` or
+`.jsx` files.
 
 Fixes use only what already exists in the repo. Do not invent API details
 (endpoint paths, request or response fields, env var names, query keys,
@@ -161,5 +166,9 @@ Then stop. When the user replies:
 
 - `fix ...`: apply only the chosen fixes, run typecheck / lint / affected
   tests, and report what changed.
+- `deep`: read the **Deep pass** section of
+  [references/react-ts-checks.md](references/react-ts-checks.md), run it on
+  the same diff, verify each candidate as in step 4, report in the same format
+  (numbering continues), and stop again.
 - `keep` (or anything that declines): acknowledge in one line. No edits, no
   re-arguing, and do not raise the same findings again in this session.
