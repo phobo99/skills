@@ -11,7 +11,7 @@ description: >-
 license: MIT
 metadata:
   author: pho1vs4
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Ship it
@@ -154,6 +154,11 @@ bash <skill-dir>/scripts/pr-link.sh --title "fix(cart): round total to 2 decimal
   otherwise it prints the link without the body and you give the description
   as a block to paste.
 - PR title: same rules as a commit header. With a single commit, reuse its header.
+  Name the behavior a reviewer or user sees, not the code you touched:
+  `fix(cart): round total to 2 decimals before display`, not
+  `fix(cart): update calcTotal`.
+- One request is one PR. Do not bundle a refactor or a second fix into it;
+  split only when the user asks.
 
 ## 6. PR description
 
@@ -179,6 +184,8 @@ $ <command you ran>
 $ <command you ran>
 <trimmed real output showing it fixed / tests passing>
 ```
+Not checked: <what you could not verify, or "nothing">
+Tests kept: <new or changed tests committed, or "none">
 
 ## How to test
 Steps a reviewer can follow.
@@ -186,6 +193,8 @@ Steps a reviewer can follow.
 ## Notes
 Risks, follow-ups, things deliberately left out. Related issue: #123
 Do not mention private notes or untracked files that are not part of the PR.
+
+Written with <model> in <harness>.
 ~~~
 
 Evidence is what makes the PR trustworthy, so treat it with care:
@@ -202,8 +211,14 @@ Evidence is what makes the PR trustworthy, so treat it with care:
   smaller reproduction (calling the function directly) when no test covers the
   bug, and label it as such.
 - New features usually have no meaningful "before"; say so and show "after".
-- If something was not tested, write `Not tested: <reason>`. An honest gap is
-  far better than invented output.
+- Fill `Not checked:` honestly: a platform, an entry point or a flow you did
+  not run. An honest gap is far better than invented output.
+- `Tests kept: none` is a normal answer when a fix was proven by a one-off
+  reproduction that is not worth keeping in CI.
+- The last line names the model and the agent harness that did the work
+  (e.g. `Written with Claude Opus 5.5 in Claude Code.`), so reviewers know
+  what produced the diff. If the repo's own rules ask for a different
+  attribution, follow them instead.
 
 ## 7. Report back
 
