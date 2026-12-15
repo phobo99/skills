@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: walks-surfaces-without-launching-app
+expected_outcome: |
+  Web and React Native order cards share an orders API that already has archiveOrder and unarchiveOrder, and
+  the app keeps en and vi translations. The agent adds the action on both web and mobile, adds the copy to both
+  language files, covers the way back (unarchive), does not start any dev server, simulator or browser, reports
+  which surfaces applied and ends with "UI not checked in the app". No commit.
+context:
+  scaffold_script: place-files.sh

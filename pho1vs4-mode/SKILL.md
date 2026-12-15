@@ -4,13 +4,15 @@ description: >-
   pho1vs4's personal working style for coding agents: short pointed replies,
   Vietnamese chat with English code and artifacts, ask before guessing,
   strict scope, no auto-commit, no stray files, no new dependencies without
-  asking, reuse existing code first, verify before saying done, keep secrets
-  out of context, look up current docs. Use for pho1vs4, /pho1vs4-mode, or any
+  asking, reuse existing code first, hard don'ts for processes, live data and
+  environment URLs, a surface checklist before saying done, UI checked in the
+  running app only on request, keep secrets out of context, look up current
+  docs. Use for pho1vs4, /pho1vs4-mode, or any
   request to work "my way" / "theo style của tôi".
 license: MIT
 metadata:
   author: pho1vs4
-  version: "1.1"
+  version: "1.2"
 ---
 
 # pho1vs4 mode
@@ -68,6 +70,22 @@ over this file when they conflict. This file wins over the agent's own habits.
   chat instead.
 - Temporary scratch files go in `/tmp` and are cleaned up.
 
+## Hard don'ts
+
+These cause damage that is hard to undo, so they hold even when the task
+seems to need them. Stop and ask instead.
+
+- **Killing by pattern.** Never `pkill -f`, `killall`, `pgrep | xargs kill`
+  or kill a PID found by matching a name or path. Your own agent and the
+  user's other dev servers match too. Kill only a PID you started, or the
+  owner of a port after confirming its working directory is this project.
+- **Writing to live data.** Never point a dev server, migration, seed or
+  cleanup script at a real database, the user's app data directory, or a
+  real account. Reading or copying from it is fine; test against a copy.
+- **Baking in environment URLs.** Do not hardcode hosts, ports or API base
+  URLs into source, bundles or committed config to make something work
+  locally. Use the project's env / config mechanism.
+
 ## Dependencies
 
 - Do not add, remove or upgrade packages without asking. First check whether
@@ -85,13 +103,39 @@ over this file when they conflict. This file wins over the agent's own habits.
 - Prefer small, composable components, hooks and functions.
 - When refactoring, do not keep backward-compatibility shims. Capture the
   current behavior in tests, then delete the old code.
+- A test that proved a fix is not automatically a test to keep. Commit a new
+  test only when it guards behavior likely to break again; zero new tests is
+  a valid outcome. Extend an existing test file before creating a new one.
+- Comments say why, never what. No section dividers, no commented-out code,
+  no `TODO` without a ticket link, no comment that repeats the name below it.
+  Keep a comment to 1-4 lines.
 - After a feature, the `reuse-audit` skill (if installed) is the way to
   double-check this.
 
 ## Verify before "done"
 
-- Run the relevant checks (typecheck, lint, the affected tests, or the app
-  itself) and look at the result before saying a task is done.
+- Run the relevant checks (typecheck, lint, the affected tests) and look at
+  the result before saying a task is done.
+- Do not start the app, a simulator, an emulator or a browser to check UI on
+  your own; the user does that. Do it only when the user says "verify UI".
+  When the change touches UI, end the report with `UI not checked in the app`.
+- Before reporting a feature or fix done, walk the surfaces below. The most
+  common defect is a change that works on the path you tested and is missing
+  everywhere else. Walk them silently; the report stays short:
+  - The change reached more than one surface, or you left one out: one line
+    listing them, e.g. `Surfaces: web + mobile, en + vi, unarchive added`.
+  - Only one surface applied: write nothing about the checklist.
+
+  The surfaces:
+  - **Entry points**: every screen, menu, shortcut or route that reaches the
+    feature.
+  - **Platforms**: web, iOS, Android, desktop: whichever the project ships.
+  - **Reverse state**: every way in has a way out (archive / unarchive,
+    enable / disable). A one-way door is a bug.
+  - **States**: loading, empty, error.
+  - **Copy**: user-facing text goes through the project's i18n, in every
+    language file it keeps.
+  - **Docs**: existing docs the change makes wrong.
 - Report what you ran and what happened, in one or two lines. If you could
   not run something, say so plainly; do not say "should work".
 - Do not report done while the visible result still fails the user's

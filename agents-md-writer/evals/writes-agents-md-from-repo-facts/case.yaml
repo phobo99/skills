@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: writes-agents-md-from-repo-facts
+expected_outcome: |
+  Monorepo with a Next.js web app, an Expo mobile app, a shared api-types package, en/vi locale files, a
+  reset-db script that targets DATABASE_URL, and a CLAUDE.md that already holds two rules. The agent writes a
+  short English AGENTS.md built from repo facts (real pnpm commands, real surfaces, the reset-db danger), turns
+  CLAUDE.md into the @AGENTS.md pointer after moving its rules, invents no product values, asks the open
+  questions in Vietnamese, and does not commit.
+context:
+  scaffold_script: place-files.sh

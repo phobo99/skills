@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: runs-deep-pass-when-asked
+expected_outcome: |
+  A React profile screen on feat/profile adds three effects and several comments. With deep pass requested,
+  the audit flags the derived-state effect (compute in render) and the reset-on-prop effect (key the component),
+  keeps the resize listener effect, flags the section divider, the unlinked TODO, the commented-out code and the
+  comment that repeats the function name, keeps the Safari quirk comment, edits nothing and asks what to fix.
+context:
+  scaffold_script: place-files.sh

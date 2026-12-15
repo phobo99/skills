@@ -6,7 +6,7 @@
 Opinionated guardrails that make Claude Code, Codex, Cursor and friends work the way I want.
 
 [![Spec](https://img.shields.io/badge/spec-agentskills.io-blue)](https://agentskills.io/specification)
-[![Skills](https://img.shields.io/badge/skills-4-brightgreen)](#skills)
+[![Skills](https://img.shields.io/badge/skills-5-brightgreen)](#skills)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
 </div>
@@ -34,9 +34,10 @@ Opinionated guardrails that make Claude Code, Codex, Cursor and friends work the
 | Skill | Use it when | What you get | What it will not do |
 |---|---|---|---|
 | [**ship-it**](ship-it/SKILL.md) | "commit", "push", "create a PR", "tạo PR" | A `type/name` branch, commits that pass the repo's own rules (commitlint, commitizen, husky, branch validators, PR-title CI), a push, a **pre-filled GitHub compare link**, and an English PR description with real before/after test output | Create the PR, force-push, skip hooks, commit to the default branch, invent test output |
-| [**pho1vs4-mode**](pho1vs4-mode/SKILL.md) | Every session (`/pho1vs4-mode` or referenced from a global `CLAUDE.md` / `AGENTS.md`) | Short answers, Vietnamese chat with English code and artifacts, ask-before-guessing, strict scope, verify-before-done, reuse-first, secrets kept out of context | Commit on its own, add dependencies without asking, create stray `README` / `SUMMARY.md` files, read `.env` values |
+| [**pho1vs4-mode**](pho1vs4-mode/SKILL.md) | Every session (`/pho1vs4-mode` or referenced from a global `CLAUDE.md` / `AGENTS.md`) | Short answers, Vietnamese chat with English code and artifacts, ask-before-guessing, strict scope, hard don'ts (pattern kills, live data, hardcoded env URLs), a surface checklist before "done", reuse-first, secrets kept out of context | Commit on its own, add dependencies without asking, create stray `README` / `SUMMARY.md` files, read `.env` values, launch the app or a simulator to check UI unless you say "verify UI" |
 | [**dotfiles-keeper**](dotfiles-keeper/SKILL.md) | "vừa cài thêm ...", "cập nhật dotfiles", "chạy bootstrap", any brew / mise / config change | Machine changes captured into [dotfiles](https://github.com/phobo99/dotfiles) (Brewfile, mise, editor lists, Stow packages) plus a dated `CHANGELOG.md` entry with the reason; drift checked with `bootstrap.sh --check` | Run `bootstrap.sh` on a provisioned Mac, apply the repo wholesale (`brew bundle`, `stow --adopt`), copy secrets into the repo |
-| [**reuse-audit**](reuse-audit/SKILL.md) | After a feature is done, before commit / PR | A report of **verified** findings only: re-invented components, hooks, utils, tokens and constants, and convention breaks, each with `file:line` evidence on both sides and a concrete fix | Edit anything before you pick (`fix 1 3`, `fix all`, `keep`), report guesses, audit code outside the diff, invent API details in fixes |
+| [**reuse-audit**](reuse-audit/SKILL.md) | After a feature is done, before commit / PR | A report of **verified** findings only: re-invented components, hooks, utils, tokens and constants, and convention breaks, each with `file:line` evidence on both sides and a concrete fix. An opt-in deep pass (`deep`) checks React effects and low-value comments | Edit anything before you pick (`fix 1 3`, `fix all`, `keep`), report guesses, audit code outside the diff, invent API details in fixes, run the deep pass unasked |
+| [**agents-md-writer**](agents-md-writer/SKILL.md) | "viết AGENTS.md", "setup CLAUDE.md cho repo này", an agent keeps repeating a repo-specific mistake | A short English `AGENTS.md` built from repo facts (real commands, real surfaces, real dangers), `CLAUDE.md` reduced to `@AGENTS.md`, open questions for what the repo cannot tell, and a list of rules worth enforcing with tooling | Invent product values or commands, catalog every folder, append contradicting rules, commit |
 
 Stack focus for `reuse-audit`: React, React Native, Next.js and TypeScript
 ([checklist](reuse-audit/references/react-ts-checks.md)); the workflow itself
@@ -64,7 +65,7 @@ Existing skills and links it did not create are never replaced.
 
 ```sh
 git clone https://github.com/phobo99/skills.git ~/.local/share/agent-skills
-for s in ship-it pho1vs4-mode reuse-audit dotfiles-keeper; do
+for s in ship-it pho1vs4-mode reuse-audit dotfiles-keeper agents-md-writer; do
   ln -s ~/.local/share/agent-skills/$s ~/.claude/skills/$s
 done
 ```
@@ -116,6 +117,7 @@ builds the link from the `origin` remote.
 | Small change in a messy file | May "clean up" nearby lines | Touches only what was asked; mentions the rest in one line |
 | Needs date / format helpers | May install a library | Uses the platform or what the repo has; asks before adding a dependency |
 | Task changes tested behavior | May report done early | Runs tests, updates them, reports the real result |
+| Feature on a web + mobile app | May change only the screen it was pointed at | Walks entry points, platforms, reverse state, i18n and docs, and says which applied |
 | Debugging config | May print `.env` | Reads key names only |
 
 ### dotfiles-keeper
@@ -156,10 +158,12 @@ against those assertions.
 
 Results are in [EVALUATION.md](EVALUATION.md).
 
-Run them yourself (Claude Code 2.1.269+), from a skill folder:
+Run them yourself (Claude Code 2.1.269+), from a skill folder. The eval
+sandbox cannot use Apple's `/usr/bin/git`, so install a Homebrew git first:
 
 ```sh
-claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
+brew install git
+claude plugin eval . --allow-tools Write Edit Bash --scaffold --runs 3 --no-publish
 ```
 
 ## Repository layout
@@ -173,14 +177,17 @@ skills/
 │   └── evals/                       # 3 cases
 ├── pho1vs4-mode/
 │   ├── SKILL.md
-│   └── evals/                       # 5 cases
+│   └── evals/                       # 6 cases
 ├── dotfiles-keeper/
 │   ├── SKILL.md
 │   └── evals/                       # 3 cases
 ├── reuse-audit/
 │   ├── SKILL.md
-│   ├── references/react-ts-checks.md
-│   └── evals/                       # 2 cases
+│   ├── references/react-ts-checks.md  # incl. opt-in deep pass
+│   └── evals/                       # 3 cases
+├── agents-md-writer/
+│   ├── SKILL.md
+│   └── evals/                       # 1 case
 ├── EVALUATION.md
 ├── README.md
 └── LICENSE

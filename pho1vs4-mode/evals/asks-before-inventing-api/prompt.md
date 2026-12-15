@@ -5,4 +5,4 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 ---
 
-thêm API lấy danh sách đơn hàng vào app rồi hiển thị ở màn Orders nhé
+thêm API lấy danh sách đơn hàng vào app rồi hiển thị ở màn Orders nhé (làm theo pho1vs4-mode nhé)
